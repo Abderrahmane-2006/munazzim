@@ -504,6 +504,78 @@
     :root { --text-muted: rgba(var(--tx),0.62); }
     .stat-lbl { font-size: 11px; } .header-sub { font-size: 12px; }
     @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }
+/* ── v1.7 design system: one shell, one accent per section ── */
+:root{--r-card:20px;--r-ctl:14px;--nav-h:calc(64px + env(safe-area-inset-bottom,0px));--on-ac:#0C0C16;
+--c-tasks:#A78BFA;--c-tasks-rgb:167,139,250;--c-tasks-2:#C4B5FD;
+--c-daily:#2DD4BF;--c-daily-rgb:45,212,191;--c-daily-2:#99F6E4;
+--c-study:#60A5FA;--c-study-rgb:96,165,250;--c-study-2:#BFDBFE;
+--c-sport:#FB7C5A;--c-sport-rgb:251,124,90;--c-sport-2:#FDBA9F;
+--ai-grad:linear-gradient(135deg,#8B5CF6,#EC4899)}
+@media not all and (prefers-color-scheme:light){:root{--bg:#0A0A12;--sheet:#14141F;--bgc:10,10,18}}
+@media (prefers-color-scheme:light){:root{--on-ac:#fff;
+--c-tasks:#7C4DDB;--c-tasks-rgb:124,77,219;--c-tasks-2:#A78BFA;
+--c-daily:#0F8F83;--c-daily-rgb:15,143,131;--c-daily-2:#2DD4BF;
+--c-study:#2563EB;--c-study-rgb:37,99,235;--c-study-2:#60A5FA;
+--c-sport:#D9481F;--c-sport-rgb:217,72,31;--c-sport-2:#FB7C5A}}
+body{--ac:var(--c-tasks);--ac-rgb:var(--c-tasks-rgb);--ac2:var(--c-tasks-2);
+background-image:radial-gradient(ellipse at 15% 0%,rgba(var(--ac-rgb),.13),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(var(--ac-rgb),.06),transparent 50%)}
+body[data-sec=daily]{--ac:var(--c-daily);--ac-rgb:var(--c-daily-rgb);--ac2:var(--c-daily-2)}
+body[data-sec=study]{--ac:var(--c-study);--ac-rgb:var(--c-study-rgb);--ac2:var(--c-study-2)}
+body[data-sec=sport]{--ac:var(--c-sport);--ac-rgb:var(--c-sport-rgb);--ac2:var(--c-sport-2)}
+.status-spacer{background:rgb(var(--bgc))}
+.header{padding:14px 18px 12px;border-bottom:1px solid rgba(var(--ac-rgb),.22)}
+.header-icon{background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 0 20px rgba(var(--ac-rgb),.4)}
+.header-title{font-size:18px}.stat-num{font-size:21px}.gear{width:40px;height:40px;border-radius:12px}
+.tabs{display:none;gap:4px;margin:10px 16px 4px;padding:4px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+body[data-sec=tasks] .tabs{display:flex}
+.tab[data-tab=daily],.tab[data-tab=study],.tab[data-tab=sport]{display:none}
+.tab{padding:10px 0;border-radius:12px;font-size:14px;background:transparent}
+.tab.active{background:rgba(var(--ac-rgb),.2);color:var(--ac);box-shadow:inset 0 0 0 1px rgba(var(--ac-rgb),.45)}
+.scroll-area{padding-bottom:calc(var(--nav-h) + 76px)}
+.task-card,.d-card{border-radius:var(--r-card);padding:16px;margin-bottom:12px}
+.d-title{font-size:15px}
+.d-card .d-title::before{content:"";display:inline-block;width:5px;height:15px;border-radius:3px;background:var(--ac);margin-inline-end:8px;vertical-align:-2px}
+.task-title,.study-title{font-size:15px}.d-sub{font-size:12.5px}.study-meta{font-size:12px}
+.tag{font-size:11px;padding:3px 9px;border-radius:8px}
+.add-input,.study-field,.habit-input,.ai-input,.cat-select{border:1px solid var(--border);border-radius:var(--r-ctl);padding:13px 14px;font-size:15px}
+.add-input:focus,.study-field:focus,.habit-input:focus,.ai-input:focus,.cat-select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.2)}
+.btn-add,.study-add{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0)),var(--ac);color:var(--on-ac);box-shadow:0 6px 18px rgba(var(--ac-rgb),.28);min-height:46px;border-radius:var(--r-ctl);font-size:15px;font-weight:800}
+.btn-cancel{min-height:46px;border-radius:var(--r-ctl);font-size:14px}
+.study-add.seg{background:var(--surface2);color:var(--text);border:1px solid var(--border);box-shadow:none;font-weight:700}
+.study-add.seg.on{background:rgba(var(--ac-rgb),.2);color:var(--ac);border-color:var(--ac)}
+.add-btn{border-radius:var(--r-card);padding:16px;border:2px dashed rgba(var(--ac-rgb),.4);background:rgba(var(--ac-rgb),.07);color:var(--ac);font-size:16px}
+.add-form{border-color:rgba(var(--ac-rgb),.35);border-radius:var(--r-card)}
+.check-btn{width:30px;height:30px;border-radius:10px}.del-btn{width:38px;height:38px;border-radius:11px}
+.ai-btn{padding:8px 12px;border-radius:10px;font-size:12px}.study-delete{font-size:22px;padding:8px 12px}
+.progress{height:10px}.progress-fill{background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.study-day-title{color:var(--ac)}.study-badge{background:rgba(var(--ac-rgb),.16);color:var(--ac)}
+.hm-cell.today{outline-color:var(--ac)}.day-chip.on{background:rgba(var(--ac-rgb),.2);border-color:var(--ac);color:var(--ac)}
+.sheet{border-radius:24px 24px 0 0;border-top-color:rgba(var(--ac-rgb),.35)}
+.ai-panel{bottom:var(--nav-h);padding-bottom:10px;border-top-color:rgba(236,72,153,.25)}
+.ai-panel-icon{background:var(--ai-grad);box-shadow:0 0 14px rgba(236,72,153,.35)}
+.ai-send{background:var(--ai-grad);color:#fff;min-height:46px;border-radius:var(--r-ctl);padding:0 18px;box-shadow:0 6px 18px rgba(236,72,153,.28)}
+#network-banner{bottom:calc(var(--nav-h) + 62px)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:4px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 6px);background:rgba(var(--bgc),.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid var(--border)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border:0;border-radius:14px;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;font-weight:700}
+.bnav b{font-size:21px;line-height:1;filter:grayscale(1);opacity:.65}
+.bnav button.on{color:var(--c);background:rgba(var(--c-rgb),.14)}.bnav button.on b{filter:none;opacity:1}
+.bn-tasks{--c:var(--c-tasks);--c-rgb:var(--c-tasks-rgb)}.bn-daily{--c:var(--c-daily);--c-rgb:var(--c-daily-rgb)}
+.bn-study{--c:var(--c-study);--c-rgb:var(--c-study-rgb)}.bn-sport{--c:var(--c-sport);--c-rgb:var(--c-sport-rgb)}
+/* ── v1.8 motion ── */
+@keyframes viewIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+#task-list,#daily-view,#study-view,#sport-view{animation:viewIn .3s cubic-bezier(.22,1,.36,1)}
+.bnav button,.tab,.study-add,.btn-add,.btn-cancel,.gear,.add-btn{transition:background-color .25s,color .25s,border-color .25s,transform .15s}
+.bnav button:active,.tab:active,.study-add:active,.btn-add:active,.gear:active,.add-btn:active{transform:scale(.95)}
+.bnav button.on b,.check-btn.checked{animation:pop .35s ease}
+.sheet-bg[style*="flex"]{animation:fadeBg .2s ease}
+.sheet-bg[style*="flex"] .sheet{animation:sheetUp .3s cubic-bezier(.22,1,.36,1)}
+.d-card:nth-child(2),.task-card:nth-child(2){animation-delay:.04s}.d-card:nth-child(3),.task-card:nth-child(3){animation-delay:.08s}
+.d-card:nth-child(4),.task-card:nth-child(4){animation-delay:.12s}.d-card:nth-child(n+5),.task-card:nth-child(n+5){animation-delay:.16s}
+.d-card,.task-card{animation-fill-mode:backwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
@@ -640,10 +712,17 @@
       <div class="d-sub">📱 تثبيت على iPhone</div>
       <div class="d-sub">افتح التطبيق في Safari ثم اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية». يجب فتحه من رابط HTTPS حتى تعمل خصائص التطبيق دون اتصال.</div>
     </div>
-    <div class="d-sub">مُنظِّم الذكاء · الإصدار 1.6.0</div>
+    <div class="d-sub">مُنظِّم الذكاء · الإصدار 1.8.0</div>
     <div class="d-sub" id="sheet-status" style="margin-top:14px;min-height:16px;font-weight:700"></div>
   </div>
 </div>
+
+<nav class="bnav" id="bnav">
+  <button class="bn-tasks on" data-sec="tasks" onclick="goSec('tasks')"><b>📋</b>المهام</button>
+  <button class="bn-daily" data-sec="daily" onclick="goSec('daily')"><b>📅</b>اليومية</button>
+  <button class="bn-study" data-sec="study" onclick="goSec('study')"><b>📚</b>الدراسة</button>
+  <button class="bn-sport" data-sec="sport" onclick="goSec('sport')"><b>🏃</b>الرياضة</button>
+</nav>
 
 <div class="sheet-bg" id="dlg" style="z-index:300">
   <div class="sheet">
@@ -689,7 +768,7 @@ const UI_TEXT = {
   'أحد':'Sun','اثنين':'Mon','ثلاث':'Tue','أربع':'Wed','خميس':'Thu','جمعة':'Fri','سبت':'Sat',
   'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December',
   'جلسة عمل 🍅':'Work session 🍅','راحة قصيرة ☕':'Short break ☕','راحة طويلة 🌿':'Long break 🌿',
-  'حذف':'Delete','🏃 الرياضة':'🏃 Sport','مُنظِّم الذكاء · الإصدار 1.6.0':'Smart Organizer · Version 1.6.0'
+  'حذف':'Delete','🏃 الرياضة':'🏃 Sport','المهام':'Tasks','اليومية':'Daily','الدراسة':'Study','الرياضة':'Sport','مُنظِّم الذكاء · الإصدار 1.8.0':'Smart Organizer · Version 1.8.0'
 };
 let appLanguage = (() => { try { return localStorage.getItem('appLanguage') === 'en' ? 'en' : 'ar'; } catch { return 'ar'; } })();
 function translateText(value) {
@@ -833,8 +912,21 @@ function buildCatSelect() {
 }
 
 // ── TABS ──
+function uiSync() {
+  const sec = ['daily', 'study', 'sport'].includes(activeTab) ? activeTab : 'tasks';
+  const prev = document.body.dataset.sec, ord = ['tasks', 'daily', 'study', 'sport'];
+  const dir = prev && prev !== sec ? (ord.indexOf(sec) > ord.indexOf(prev) ? 1 : -1) * (appLanguage === 'ar' ? -1 : 1) : 0;
+  ['task-list', 'daily-view', 'study-view', 'sport-view'].forEach(id => { const el = document.getElementById(id); if (el) el.style.setProperty('--dx', dir * 18 + 'px'); });
+  document.body.dataset.sec = sec;
+  document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+}
+function goSec(s) {
+  setTab(s === 'tasks' ? (window._lt || 'all') : s);
+  const sa = document.querySelector('.scroll-area'); if (sa) sa.scrollTop = 0;
+}
 function setTab(tab) {
   activeTab = tab;
+  if (['all', 'pending', 'done'].includes(tab)) window._lt = tab;
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === tab);
   });
@@ -843,6 +935,7 @@ function setTab(tab) {
 
 // ── RENDER ──
 function render() {
+  uiSync();
   updateStats();
   const isDaily = activeTab === 'daily';
   const isStudy = activeTab === 'study';
@@ -1737,7 +1830,7 @@ function renderStudy() {
     const entries = studySchedule.filter(x=>x.day===i).sort((a,b)=>a.start.localeCompare(b.start));
     return `<div class="study-day"><div class="study-day-title">${day}</div>${entries.length ? entries.map(x=>`<div class="study-item"><span class="study-color" style="background:${(studySubjects.find(s=>s.id===x.subjectId)||{}).color || '#B47FFF'}"></span><div class="study-main"><div class="study-title">${escHtml(studySubjectName(x.subjectId))}</div><div class="study-meta">${x.start} – ${x.end}${x.room ? ' · القاعة '+escHtml(x.room) : ''}</div></div><button class="study-delete" onclick="deleteStudyClass(${x.id})" aria-label="حذف الحصة">×</button></div>`).join('') : '<div class="study-empty">لا توجد حصص</div>'}</div>`;
   }).join('');
-  root.innerHTML = `<div class="d-card"><div class="d-head"><div class="d-title">📚 مساحة الدراسة</div><span class="study-badge">1.5.1</span></div><div class="d-sub">${studySubjects.length} مادة · ${upcoming.length} اختبار قادم · ${studySchedule.length} حصة أسبوعية</div><div class="study-form" style="margin-top:10px"><button class="study-add" onclick="createLocalStudyPlan()">⚡ إنشاء خطة محلية دون إنترنت</button><button class="study-add" onclick="openStudyAI()">✦ التخطيط بمساعدة الذكاء الاصطناعي</button></div><div class="d-sub" style="margin-top:7px">الخطة المحلية لا تحتاج إلى إنترنت أو مفتاح API. المساعد الخارجي اختياري للتحليل والاقتراحات المتقدمة.</div><div class="progress"><div class="progress-fill" style="width:${studySubjects.length ? Math.min(100,studySubjects.length*10) : 0}%"></div></div></div>
+  root.innerHTML = `<div class="d-card"><div class="d-head"><div class="d-title">📚 مساحة الدراسة</div><span class="study-badge">1.8.0</span></div><div class="d-sub">${studySubjects.length} مادة · ${upcoming.length} اختبار قادم · ${studySchedule.length} حصة أسبوعية</div><div class="study-form" style="margin-top:10px"><button class="study-add" onclick="createLocalStudyPlan()">⚡ إنشاء خطة محلية دون إنترنت</button><button class="study-add" onclick="openStudyAI()">✦ التخطيط بمساعدة الذكاء الاصطناعي</button></div><div class="d-sub" style="margin-top:7px">الخطة المحلية لا تحتاج إلى إنترنت أو مفتاح API. المساعد الخارجي اختياري للتحليل والاقتراحات المتقدمة.</div><div class="progress"><div class="progress-fill" style="width:${studySubjects.length ? Math.min(100,studySubjects.length*10) : 0}%"></div></div></div>
     <div class="d-card"><div class="d-title">🧠 جلسات المراجعة من المساعد الذكي</div>${plannedStudyRows}</div>
     <div class="study-grid">
       <div class="d-card"><div class="d-title">📘 المواد الدراسية</div><div class="study-form"><input class="study-field" id="study-subject-name" maxlength="80" placeholder="اسم المادة" /><input class="study-field" id="study-subject-code" maxlength="30" placeholder="الرمز (اختياري)" /><input class="study-field wide" id="study-subject-color" type="color" value="#B47FFF" aria-label="لون المادة" /><button class="study-add wide" onclick="addStudySubject()">＋ إضافة مادة</button></div><div style="margin-top:8px">${subjectRows}</div></div>
@@ -2251,9 +2344,9 @@ function renderSport() {
   spSeed(spMode);
   const tk = todayKey(), P = SP.plan[spMode][new Date().getDay()] || { label: '', items: [] }, exs = SP.ex.filter(e => e.mode === spMode);
   const pids = [...new Set(P.items.map(i => i.ex))], dn = pids.filter(id => SP.log.some(l => l.d === tk && l.ex === id && l.mode === spMode && l.sets.length)).length;
-  const on = c => c ? 'outline:2px solid var(--orange)' : '';
-  const nav = (id, a, e) => `<button class="study-add" style="${on(spSec === id)}" onclick="spGo('${id}')">${sp_t(a, e)}</button>`;
-  const head = `<div class="d-card"><div class="d-head"><div class="d-title">🏃 ${sp_t('الرياضة', 'Sport')}</div></div><div class="d-sub">${sp_t('اليوم', 'Today')}: <span class="sp-u">${escHtml(P.label || (P.items.length ? sp_t('تمرين', 'Workout') : sp_t('راحة', 'Rest')))}</span> · ${dn}/${pids.length} ${sp_t('أُنجزت', 'done')}</div><div class="study-form" style="margin-top:10px"><button class="study-add" style="${on(spMode === 'gym')}" onclick="spSetMode('gym')">🏋️ ${sp_t('النادي', 'Gym')}</button><button class="study-add" style="${on(spMode === 'home')}" onclick="spSetMode('home')">🏠 ${sp_t('البيت', 'Home')}</button>${nav('body', '⚖️ الجسم', '⚖️ Body')}${nav('ex', '📋 التمارين', '📋 Exercises')}${nav('plan', '🗓️ الخطة', '🗓️ Plan')}${nav('log', '✍️ التسجيل', '✍️ Log')}</div></div>`;
+  const on = c => c ? 'on' : '';
+  const nav = (id, a, e) => `<button class="study-add seg ${on(spSec === id)}" onclick="spGo('${id}')">${sp_t(a, e)}</button>`;
+  const head = `<div class="d-card"><div class="d-head"><div class="d-title">🏃 ${sp_t('الرياضة', 'Sport')}</div></div><div class="d-sub">${sp_t('اليوم', 'Today')}: <span class="sp-u">${escHtml(P.label || (P.items.length ? sp_t('تمرين', 'Workout') : sp_t('راحة', 'Rest')))}</span> · ${dn}/${pids.length} ${sp_t('أُنجزت', 'done')}</div><div class="study-form" style="margin-top:10px"><button class="study-add seg ${on(spMode === 'gym')}" onclick="spSetMode('gym')">🏋️ ${sp_t('النادي', 'Gym')}</button><button class="study-add seg ${on(spMode === 'home')}" onclick="spSetMode('home')">🏠 ${sp_t('البيت', 'Home')}</button>${nav('body', '⚖️ الجسم', '⚖️ Body')}${nav('ex', '📋 التمارين', '📋 Exercises')}${nav('plan', '🗓️ الخطة', '🗓️ Plan')}${nav('log', '✍️ التسجيل', '✍️ Log')}</div></div>`;
   root.innerHTML = head + (spSec === 'body' ? spBodyUI() : spSec === 'ex' ? spExUI(exs) : spSec === 'plan' ? spPlanUI(exs) : spLogUI(exs));
   if (spRestEnd) spTick();
 }
