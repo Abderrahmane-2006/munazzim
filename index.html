@@ -538,6 +538,7 @@
   <button class="tab" data-tab="done" onclick="setTab('done')">منجزة</button>
   <button class="tab" data-tab="daily" onclick="setTab('daily')">📅 يومية</button>
   <button class="tab" data-tab="study" onclick="setTab('study')">📚 الدراسة</button>
+  <button class="tab" data-tab="sport" onclick="setTab('sport')">🏃 الرياضة</button>
 </div>
 
 <!-- Scroll Area -->
@@ -567,6 +568,7 @@
   <div id="task-list"></div>
   <div id="daily-view" style="display:none"></div>
   <div id="study-view" style="display:none"></div>
+<div id="sport-view" style="display:none"></div>
 </div>
 
 <!-- AI Bottom Panel -->
@@ -638,7 +640,7 @@
       <div class="d-sub">📱 تثبيت على iPhone</div>
       <div class="d-sub">افتح التطبيق في Safari ثم اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية». يجب فتحه من رابط HTTPS حتى تعمل خصائص التطبيق دون اتصال.</div>
     </div>
-    <div class="d-sub">مُنظِّم الذكاء · الإصدار 1.5.1</div>
+    <div class="d-sub">مُنظِّم الذكاء · الإصدار 1.6.0</div>
     <div class="d-sub" id="sheet-status" style="margin-top:14px;min-height:16px;font-weight:700"></div>
   </div>
 </div>
@@ -687,7 +689,7 @@ const UI_TEXT = {
   'أحد':'Sun','اثنين':'Mon','ثلاث':'Tue','أربع':'Wed','خميس':'Thu','جمعة':'Fri','سبت':'Sat',
   'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December',
   'جلسة عمل 🍅':'Work session 🍅','راحة قصيرة ☕':'Short break ☕','راحة طويلة 🌿':'Long break 🌿',
-  'حذف':'Delete','مُنظِّم الذكاء · الإصدار 1.5.1':'Smart Organizer · Version 1.5.2'
+  'حذف':'Delete','🏃 الرياضة':'🏃 Sport','مُنظِّم الذكاء · الإصدار 1.6.0':'Smart Organizer · Version 1.6.0'
 };
 let appLanguage = (() => { try { return localStorage.getItem('appLanguage') === 'en' ? 'en' : 'ar'; } catch { return 'ar'; } })();
 function translateText(value) {
@@ -708,7 +710,7 @@ function translateText(value) {
 }
 function translateUI(root = document.body) {
   if (!root) return;
-  const protectedSelector = 'input,textarea,select,.task-title,.habit-name,.proposal-task,.steps-list,.step-row,.ai-note,.msg,.chat-log,.focus-pill .d-sub';
+  const protectedSelector = 'input,textarea,select,.task-title,.habit-name,.proposal-task,.steps-list,.step-row,.ai-note,.msg,.chat-log,.focus-pill .d-sub,.sp-u';
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -752,7 +754,7 @@ const uiTranslationObserver = new MutationObserver(records => {
   records.forEach(record => {
     if (record.type === 'characterData') {
       const node = record.target;
-      if (node.parentElement && !node.parentElement.closest('input,textarea,select,.task-title,.habit-name,.proposal-task,.steps-list,.step-row,.ai-note,.msg,.chat-log,.focus-pill .d-sub')) {
+      if (node.parentElement && !node.parentElement.closest('input,textarea,select,.task-title,.habit-name,.proposal-task,.steps-list,.step-row,.ai-note,.msg,.chat-log,.focus-pill .d-sub,.sp-u')) {
         const next = translateText(node.nodeValue);
         if (next !== node.nodeValue) node.nodeValue = next;
       }
@@ -844,14 +846,17 @@ function render() {
   updateStats();
   const isDaily = activeTab === 'daily';
   const isStudy = activeTab === 'study';
+  const isSport = activeTab === 'sport';
   document.getElementById('daily-view').style.display = isDaily ? 'block' : 'none';
   document.getElementById('study-view').style.display = isStudy ? 'block' : 'none';
-  document.getElementById('task-list').style.display = (isDaily || isStudy) ? 'none' : 'block';
-  if (isDaily || isStudy) {
+  document.getElementById('sport-view').style.display = isSport ? 'block' : 'none';
+  document.getElementById('task-list').style.display = (isDaily || isStudy || isSport) ? 'none' : 'block';
+  if (isDaily || isStudy || isSport) {
     document.getElementById('add-btn-wrap').style.display = 'none';
     document.getElementById('add-form').style.display = 'none';
     if (isDaily) renderDaily();
     if (isStudy) renderStudy();
+    if (isSport) renderSport();
     return;
   }
   if (document.getElementById('add-form').style.display === 'none') document.getElementById('add-btn-wrap').style.display = 'block';
@@ -1624,7 +1629,7 @@ function saveKey() {
 async function exportData() {
   try { localStorage.setItem('lastBackup', todayKey()); } catch {}
   const focusSnapshot = { ...focus, left: leftNow(), running: false, endAt: 0 };
-  const data = { app: 'mnazzim', version: 4, exported: new Date().toISOString(), tasks, habits, dailyLog, analyses, focus: focusSnapshot, focusDay, studySubjects, studyExams, studySchedule, appLanguage };
+  const data = { app: 'mnazzim', version: 4, exported: new Date().toISOString(), tasks, habits, dailyLog, analyses, focus: focusSnapshot, focusDay, studySubjects, studyExams, studySchedule, sport: SP, appLanguage };
   const name = `mnazzim-backup-${todayKey()}.json`;
   const file = new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' });
   try {
@@ -1684,6 +1689,7 @@ function importData(ev) {
       if (!confirm(`سيتم استبدال بياناتك الحالية (${T.length} مهمة، ${H.length} عادة، ${SS.length} مادة، ${SE.length} اختبار، ${SD.length} حصة). متابعة؟`)) return;
       tasks = T; habits = H; dailyLog = L; analyses = A;
       studySubjects = SS; studyExams = SE; studySchedule = SD;
+      if (d.sport && typeof d.sport === 'object') { SP = spClean(d.sport); spSave(); }
       if (d.focus && FOCUS_LEN[d.focus.phase]) {
         focus = { ...focus, ...d.focus, running: false, left: Math.max(0, Math.min(Number(d.focus.left) || FOCUS_LEN.work, FOCUS_LEN[d.focus.phase])) };
         focus.endAt = 0;
@@ -2095,6 +2101,163 @@ window.addEventListener('beforeunload', saveFocus);
     }
   });
 })();
+// ── SPORT v1 ──
+const sp_t = (a, e) => appLanguage === 'en' ? e : a;
+const SP_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const SP_G = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'full', 'cardio'];
+const SP_GL = { chest: ['صدر', 'Chest'], back: ['ظهر', 'Back'], legs: ['أرجل', 'Legs'], shoulders: ['أكتاف', 'Shoulders'], arms: ['ذراعان', 'Arms'], core: ['بطن', 'Core'], full: ['جسم كامل', 'Full body'], cardio: ['كارديو', 'Cardio'] };
+const SP_K = { wr: { n: ['تكرارات × وزن', 'Reps × weight'], f: [['تكرار', 'reps'], ['كغ', 'kg']] }, r: { n: ['تكرارات فقط', 'Reps only'], f: [['تكرار', 'reps']] }, t: { n: ['مدة', 'Duration'], f: [['ثانية', 'sec']] }, cd: { n: ['مسافة ومدة', 'Distance & time'], f: [['كم', 'km'], ['دقيقة', 'min']] } };
+const SP_D = [['الأحد', 'Sunday'], ['الاثنين', 'Monday'], ['الثلاثاء', 'Tuesday'], ['الأربعاء', 'Wednesday'], ['الخميس', 'Thursday'], ['الجمعة', 'Friday'], ['السبت', 'Saturday']];
+const SP_SEED = {
+  gym: [['ضغط صدر بالبار', 'Barbell bench press', 'chest', 'wr'], ['قرفصاء بالبار', 'Barbell squat', 'legs', 'wr'], ['رفعة ميتة', 'Deadlift', 'back', 'wr'], ['ضغط أكتاف', 'Overhead press', 'shoulders', 'wr'], ['سحب علوي', 'Lat pulldown', 'back', 'wr'], ['تجديف بالبار', 'Barbell row', 'back', 'wr'], ['بايسبس', 'Biceps curl', 'arms', 'wr'], ['ترايسبس', 'Triceps pushdown', 'arms', 'wr'], ['جهاز المشي', 'Treadmill', 'cardio', 'cd']],
+  home: [['ضغط', 'Push-up', 'chest', 'r'], ['قرفصاء', 'Squat', 'legs', 'r'], ['اندفاع', 'Lunge', 'legs', 'r'], ['عقلة', 'Pull-up', 'back', 'r'], ['بلانك', 'Plank', 'core', 't'], ['طي البطن', 'Crunch', 'core', 'r'], ['بيربي', 'Burpee', 'full', 'r'], ['جري', 'Running', 'cardio', 'cd']]
+};
+let SP = { body: { h: 0, bd: '', e: [] }, ex: [], plan: { gym: {}, home: {} }, log: [], rest: 90 };
+let spMode = 'gym', spSec = 'body', spRestT = null, spRestEnd = 0;
+function spId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function spDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); }
+function spClean(x) {
+  const n = (v, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : 0; };
+  const s = (v, m) => String(v == null ? '' : v).slice(0, m);
+  const md = m => m === 'home' ? 'home' : 'gym';
+  const ex = (Array.isArray(x.ex) ? x.ex : []).slice(0, 300).filter(e => e && e.name).map(e => ({ id: s(e.id, 20).replace(/[^a-z0-9]/gi, '') || spId(), mode: md(e.mode), name: s(e.name, 60), g: SP_G.includes(e.g) ? e.g : 'full', k: SP_K[e.k] ? e.k : 'wr' }));
+  const ids = new Set(ex.map(e => e.id)), plan = { gym: {}, home: {} };
+  for (const m of ['gym', 'home']) for (let d = 0; d < 7; d++) {
+    const p = x.plan && x.plan[m] && x.plan[m][d];
+    if (p) plan[m][d] = { label: s(p.label, 40), items: (Array.isArray(p.items) ? p.items : []).slice(0, 30).filter(i => i && ids.has(i.ex)).map(i => ({ ex: i.ex, sets: n(i.sets, 0, 50), a: n(i.a, 0, 9999), b: n(i.b, 0, 9999) })) };
+  }
+  const log = (Array.isArray(x.log) ? x.log : []).slice(-3000).filter(l => l && ids.has(l.ex) && SP_DATE.test(l.d || '')).map(l => ({ d: l.d, ex: l.ex, mode: md(l.mode), sets: (Array.isArray(l.sets) ? l.sets : []).slice(0, 50).map(z => ({ a: n(z.a, 0, 99999), b: n(z.b, 0, 99999) })) }));
+  const b = x.body || {};
+  return { body: { h: n(b.h, 0, 260), bd: SP_DATE.test(b.bd || '') && b.bd >= '1900-01-01' && b.bd <= todayKey() ? b.bd : '', e: (Array.isArray(b.e) ? b.e : []).slice(-1500).filter(r => r && SP_DATE.test(r.d || '') && n(r.w, 0, 500) > 0).map(r => ({ d: r.d, w: n(r.w, 0, 500), c: n(r.c, 0, 300) })) }, ex, plan, log, rest: Math.round(n(x.rest, 10, 600)) || 90 };
+}
+try { const x = JSON.parse(localStorage.getItem('sport') || 'null'); if (x && typeof x === 'object') SP = spClean(x); } catch {}
+function spSave() { try { localStorage.setItem('sport', JSON.stringify(SP)); } catch { alert(sp_t('تعذّر حفظ بيانات الرياضة. صدّر نسخة احتياطية.', 'Could not save sport data. Export a backup.')); } }
+function spSeed(m) {
+  if (SP.ex.some(e => e.mode === m)) return;
+  SP_SEED[m].forEach(z => SP.ex.push({ id: spId(), mode: m, name: sp_t(z[0], z[1]), g: z[2], k: z[3] }));
+  spSave();
+}
+const spGL = g => sp_t(SP_GL[g][0], SP_GL[g][1]), spKL = k => sp_t(SP_K[k].n[0], SP_K[k].n[1]);
+function spFmt(k, z) {
+  const u = SP_K[k].f.map(f => sp_t(f[0], f[1]));
+  if (k === 'wr') return z.a + '×' + (z.b ? z.b + ' ' + u[1] : sp_t('وزن الجسم', 'bodyweight'));
+  if (k === 'cd') return z.a + ' ' + u[0] + (z.b ? ' · ' + z.b + ' ' + u[1] : '');
+  return z.a + ' ' + u[0];
+}
+const spNum = id => { const v = parseFloat(String(document.getElementById(id) ? document.getElementById(id).value : '').replace(',', '.')); return Number.isFinite(v) ? v : 0; };
+function spAge(bd) {
+  if (!bd) return null;
+  const a = new Date(bd + 'T00:00:00'), b = new Date(todayKey() + 'T00:00:00');
+  let y = b.getFullYear() - a.getFullYear();
+  if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) y--;
+  return y;
+}
+function spGo(s) { spSec = s; renderSport(); }
+function spSetMode(m) { spMode = m; renderSport(); }
+function spSetRest(v) { SP.rest = Math.min(600, Math.max(10, Math.round(Number(v)) || 90)); spSave(); }
+function spRest(sec) { clearInterval(spRestT); spRestEnd = Date.now() + sec * 1000; spRestT = setInterval(spTick, 500); spTick(); }
+function spTick() {
+  const el = document.getElementById('sp-rest'), left = Math.ceil((spRestEnd - Date.now()) / 1000);
+  if (left <= 0) { clearInterval(spRestT); spRestEnd = 0; if (el) el.textContent = sp_t('انتهت الراحة ✓', 'Rest over ✓'); try { navigator.vibrate && navigator.vibrate(300); } catch {} return; }
+  if (el) el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
+function spSaveBody() {
+  const h = spNum('sp-h'), w = spNum('sp-w'), c = spNum('sp-c'), d = document.getElementById('sp-d').value || todayKey();
+  if (h >= 80 && h <= 250) SP.body.h = h;
+  const bd = document.getElementById('sp-bd').value, bdOk = SP_DATE.test(bd) && bd >= '1900-01-01' && bd <= todayKey();
+  if (bdOk) SP.body.bd = bd;
+  if (w >= 20 && w <= 400 && SP_DATE.test(d)) { SP.body.e = SP.body.e.filter(r => r.d !== d); SP.body.e.push({ d, w: Math.round(w * 10) / 10, c: c >= 30 && c <= 300 ? c : 0 }); }
+  else if (!(h >= 80 && h <= 250) && !bdOk) { alert(sp_t('أدخل وزنًا صحيحًا (20–400 كغ).', 'Enter a valid weight (20–400 kg).')); return; }
+  spSave(); renderSport();
+}
+function spDelW(d) { SP.body.e = SP.body.e.filter(r => r.d !== d); spSave(); renderSport(); }
+function spAddEx() {
+  const name = document.getElementById('sp-n').value.trim().slice(0, 60); if (!name) return;
+  SP.ex.push({ id: spId(), mode: spMode, name, g: document.getElementById('sp-g').value, k: document.getElementById('sp-k').value });
+  spSave(); renderSport();
+}
+async function spDelEx(id) {
+  if (!await uiDialog(sp_t('حذف التمرين وكل سجلاته وما يرتبط به في الخطة؟', 'Delete this exercise with its history and plan entries?'), { ok: sp_t('حذف', 'Delete') })) return;
+  SP.ex = SP.ex.filter(e => e.id !== id); SP.log = SP.log.filter(l => l.ex !== id);
+  for (const m of ['gym', 'home']) for (const d in SP.plan[m]) SP.plan[m][d].items = SP.plan[m][d].items.filter(i => i.ex !== id);
+  spSave(); renderSport();
+}
+function spPlanDay(d) { return SP.plan[spMode][d] || (SP.plan[spMode][d] = { label: '', items: [] }); }
+function spLabel(d, v) { spPlanDay(d).label = v.trim().slice(0, 40); spSave(); renderSport(); }
+function spAddItem(d) {
+  const ex = document.getElementById('sp-x' + d).value; if (!ex) return;
+  spPlanDay(d).items.push({ ex, sets: Math.round(spNum('sp-s' + d)) || 3, a: spNum('sp-a' + d), b: spNum('sp-b' + d) });
+  spSave(); renderSport();
+}
+function spDelItem(d, i) { spPlanDay(d).items.splice(i, 1); spSave(); renderSport(); }
+function spEntry(id) {
+  const tk = todayKey();
+  let l = SP.log.find(x => x.d === tk && x.ex === id && x.mode === spMode);
+  if (!l) { l = { d: tk, ex: id, mode: spMode, sets: [] }; SP.log.push(l); }
+  return l;
+}
+function spAddSet(id) {
+  const a = spNum('sp-la' + id), b = spNum('sp-lb' + id); if (!(a > 0)) return;
+  spEntry(id).sets.push({ a, b }); spSave(); spRest(SP.rest); renderSport();
+}
+function spDelSet(id, i) { spEntry(id).sets.splice(i, 1); spSave(); renderSport(); }
+function spOther() { const v = document.getElementById('sp-lo').value; if (v) { spEntry(v); spSave(); renderSport(); } }
+
+function spBodyUI() {
+  const b = SP.body, E = b.e.slice().sort((x, y) => x.d.localeCompare(y.d)), last = E[E.length - 1], tk = todayKey(), kg = sp_t('كغ', 'kg');
+  let info; const age = spAge(b.bd);
+  if (last && b.h) {
+    const bmi = last.w / Math.pow(b.h / 100, 2);
+    const cat = bmi < 18.5 ? ['نحافة', 'Underweight'] : bmi < 25 ? ['طبيعي', 'Normal'] : bmi < 30 ? ['زيادة وزن', 'Overweight'] : ['سمنة', 'Obesity'];
+    const wk = E.filter(r => spDiff(r.d, last.d) <= 7), avg = wk.reduce((s, r) => s + r.w, 0) / wk.length, ch = last.w - E[0].w;
+    info = `<div class="d-sub" style="margin-top:8px"><b style="font-size:22px">${bmi.toFixed(1)}</b> BMI${age !== null && age < 18 ? '' : ' · ' + sp_t(cat[0], cat[1])}<br>${age !== null ? sp_t('العمر', 'Age') + ': ' + age + '<br>' : ''}${sp_t('آخر وزن', 'Last weight')}: ${last.w} ${kg} (${last.d})<br>${sp_t('متوسط آخر 7 أيام', '7-day average')}: ${avg.toFixed(1)} ${kg}<br>${sp_t('التغيّر منذ أول قياس', 'Change since first entry')}: ${ch > 0 ? '+' : ''}${ch.toFixed(1)} ${kg}</div><div class="d-sub" style="margin-top:6px;opacity:.7">${age !== null && age < 18 ? sp_t('لمن هم دون 18 سنة يُقارَن المؤشر بمنحنيات النمو حسب العمر والجنس، لذلك لا يُعرض تصنيف هنا.', 'Under 18, BMI is judged against age- and sex-based growth charts, so no category is shown.') : sp_t('مؤشر تقريبي: لا يفرّق بين العضل والدهون ولا يناسب من هم دون 18 سنة.', 'Approximate: it cannot tell muscle from fat and is not for under-18s.')}</div>`;
+  } else info = `<div class="study-empty">${sp_t('أدخل طولك ووزنك لحساب المؤشر', 'Enter height and weight to see your BMI')}</div>`;
+  const stale = last ? spDiff(last.d, tk) : 0;
+  const warn = (!last || stale >= 7) ? `<div class="d-sub" style="color:var(--orange);margin-bottom:8px">⚠️ ${last ? sp_t('لم تسجّل وزنك منذ ' + stale + ' يوم', 'No weigh-in for ' + stale + ' days') : sp_t('سجّل أول وزن لك', 'Log your first weight')}</div>` : '';
+  const rows = E.slice(-10).reverse().map(r => `<div class="study-item"><div class="study-main"><div class="study-title">${r.w} ${kg}${r.c ? ' · ' + sp_t('خصر', 'Waist') + ' ' + r.c : ''}</div><div class="study-meta">${r.d}</div></div><button class="study-delete" onclick="spDelW('${r.d}')" aria-label="${sp_t('حذف', 'Delete')}">×</button></div>`).join('');
+  const inp = (id, ph, v) => `<input class="study-field" id="${id}" type="number" inputmode="decimal" placeholder="${ph}" value="${v || ''}">`;
+  return `<div class="d-card"><div class="d-title">⚖️ ${sp_t('الجسم', 'Body')}</div>${warn}<div class="study-form">${inp('sp-h', sp_t('الطول (سم)', 'Height (cm)'), b.h)}${inp('sp-w', sp_t('الوزن (كغ)', 'Weight (kg)'))}${inp('sp-c', sp_t('الخصر (اختياري)', 'Waist (optional)'))}<div class="d-sub" style="grid-column:1/-1">${sp_t('تاريخ هذا القياس', 'Date of this entry')}</div><input class="study-field wide" id="sp-d" type="date" value="${tk}" max="${tk}"><div class="d-sub" style="grid-column:1/-1">${sp_t('تاريخ ميلادك (لحساب العمر)', 'Your birth date (for age)')}</div><input class="study-field wide" id="sp-bd" type="date" value="${b.bd || ''}" min="1900-01-01" max="${tk}"><button class="study-add wide" onclick="spSaveBody()">＋ ${sp_t('حفظ القياس', 'Save entry')}</button></div>${info}<div style="margin-top:8px">${rows}</div></div>`;
+}
+function spExUI(exs) {
+  const list = exs.map(e => `<div class="study-item"><div class="study-main"><div class="study-title sp-u">${escHtml(e.name)}</div><div class="study-meta">${spGL(e.g)} · ${spKL(e.k)}</div></div><button class="study-delete" onclick="spDelEx('${e.id}')" aria-label="${sp_t('حذف', 'Delete')}">×</button></div>`).join('');
+  return `<div class="d-card"><div class="d-title">📋 ${sp_t('التمارين', 'Exercises')}</div><div class="study-form"><input class="study-field wide" id="sp-n" maxlength="60" placeholder="${sp_t('اسم التمرين', 'Exercise name')}"><select class="study-field" id="sp-g">${SP_G.map(g => `<option value="${g}">${spGL(g)}</option>`).join('')}</select><select class="study-field" id="sp-k">${Object.keys(SP_K).map(k => `<option value="${k}" ${k === (spMode === 'gym' ? 'wr' : 'r') ? 'selected' : ''}>${spKL(k)}</option>`).join('')}</select><button class="study-add wide" onclick="spAddEx()">＋ ${sp_t('إضافة تمرين', 'Add exercise')}</button></div><div style="margin-top:8px">${list}</div></div>`;
+}
+function spPlanUI(exs) {
+  const num = (id, ph) => `<input class="study-field" id="${id}" type="number" inputmode="decimal" placeholder="${ph}">`;
+  return [6, 0, 1, 2, 3, 4, 5].map(d => {
+    const p = SP.plan[spMode][d] || { label: '', items: [] };
+    const items = p.items.map((it, i) => { const e = SP.ex.find(x => x.id === it.ex); return e ? `<div class="study-item"><div class="study-main"><div class="study-title sp-u">${escHtml(e.name)}</div><div class="study-meta">${it.sets} × ${spFmt(e.k, it)}</div></div><button class="study-delete" onclick="spDelItem(${d},${i})" aria-label="${sp_t('حذف', 'Delete')}">×</button></div>` : ''; }).join('');
+    const add = exs.length ? `<div class="study-form" style="margin-top:6px"><select class="study-field wide" id="sp-x${d}">${exs.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('')}</select>${num('sp-s' + d, sp_t('مجموعات', 'Sets'))}${num('sp-a' + d, sp_t('تكرار / ثانية / كم', 'Reps / sec / km'))}${num('sp-b' + d, sp_t('كغ / دقيقة', 'kg / min'))}<button class="study-add" onclick="spAddItem(${d})">＋</button></div>` : '';
+    return `<div class="d-card"><div class="d-title">${sp_t(SP_D[d][0], SP_D[d][1])}${d === new Date().getDay() ? ' •' : ''}</div><input class="study-field wide" maxlength="40" value="${escHtml(p.label)}" placeholder="${sp_t('اسم اليوم (مثل: يوم الصدر) — فارغ = راحة', 'Day name (e.g. Chest day) — empty = rest')}" onchange="spLabel(${d},this.value)">${items}${add}</div>`;
+  }).join('');
+}
+function spLogUI(exs) {
+  const tk = todayKey(), P = SP.plan[spMode][new Date().getDay()] || { items: [] }, todays = SP.log.filter(l => l.d === tk && l.mode === spMode);
+  const ids = [...new Set([...P.items.map(i => i.ex), ...todays.map(l => l.ex)])].filter(id => exs.some(e => e.id === id));
+  const rest = `<div class="d-card"><div class="d-title">⏱ ${sp_t('الراحة', 'Rest')} <span id="sp-rest">${sp_t('جاهز', 'Ready')}</span></div><div class="study-form"><input class="study-field" type="number" inputmode="numeric" value="${SP.rest}" onchange="spSetRest(this.value)" aria-label="${sp_t('ثواني الراحة', 'Rest seconds')}"><button class="study-add" onclick="spRest(SP.rest)">${sp_t('ابدأ الراحة', 'Start rest')}</button></div></div>`;
+  const blocks = ids.map(id => {
+    const e = SP.ex.find(x => x.id === id), it = P.items.find(i => i.ex === id), cur = todays.find(l => l.ex === id) || { sets: [] }, f = SP_K[e.k].f;
+    const prev = SP.log.filter(l => l.ex === id && l.d < tk && l.sets.length).sort((a, b) => b.d.localeCompare(a.d))[0];
+    const sd = cur.sets[cur.sets.length - 1] || (prev && prev.sets[0]) || it || {};
+    const sets = cur.sets.map((z, i) => `<div class="study-item"><div class="study-main"><div class="study-title">${sp_t('مجموعة', 'Set')} ${i + 1}: ${spFmt(e.k, z)}</div></div><button class="study-delete" onclick="spDelSet('${id}',${i})" aria-label="${sp_t('حذف', 'Delete')}">×</button></div>`).join('');
+    return `<div class="d-card"><div class="d-title sp-u">${escHtml(e.name)}</div>${it ? `<div class="d-sub">${sp_t('الهدف', 'Target')}: ${it.sets} × ${spFmt(e.k, it)}</div>` : ''}${prev ? `<div class="d-sub">${sp_t('آخر مرة', 'Last time')} (${prev.d}): ${prev.sets.map(z => spFmt(e.k, z)).join(' · ')}</div>` : ''}${sets}<div class="study-form" style="margin-top:6px"><input class="study-field" id="sp-la${id}" type="number" inputmode="decimal" placeholder="${sp_t(f[0][0], f[0][1])}" value="${sd.a || ''}">${f[1] ? `<input class="study-field" id="sp-lb${id}" type="number" inputmode="decimal" placeholder="${sp_t(f[1][0], f[1][1])}" value="${sd.b || ''}">` : ''}<button class="study-add wide" onclick="spAddSet('${id}')">＋ ${sp_t('مجموعة', 'Set')}</button></div></div>`;
+  }).join('');
+  const rem = exs.filter(e => !ids.includes(e.id));
+  const other = rem.length ? `<div class="d-card"><div class="study-form"><select class="study-field wide" id="sp-lo">${rem.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('')}</select><button class="study-add wide" onclick="spOther()">＋ ${sp_t('تمرين آخر اليوم', 'Add another exercise')}</button></div></div>` : '';
+  return rest + (blocks || `<div class="study-empty">${sp_t('لا توجد خطة لليوم. أضف تمرينًا أو ضع خطة.', 'No plan today. Add an exercise or build a plan.')}</div>`) + other;
+}
+function renderSport() {
+  const root = document.getElementById('sport-view'); if (!root) return;
+  spSeed(spMode);
+  const tk = todayKey(), P = SP.plan[spMode][new Date().getDay()] || { label: '', items: [] }, exs = SP.ex.filter(e => e.mode === spMode);
+  const pids = [...new Set(P.items.map(i => i.ex))], dn = pids.filter(id => SP.log.some(l => l.d === tk && l.ex === id && l.mode === spMode && l.sets.length)).length;
+  const on = c => c ? 'outline:2px solid var(--orange)' : '';
+  const nav = (id, a, e) => `<button class="study-add" style="${on(spSec === id)}" onclick="spGo('${id}')">${sp_t(a, e)}</button>`;
+  const head = `<div class="d-card"><div class="d-head"><div class="d-title">🏃 ${sp_t('الرياضة', 'Sport')}</div></div><div class="d-sub">${sp_t('اليوم', 'Today')}: <span class="sp-u">${escHtml(P.label || (P.items.length ? sp_t('تمرين', 'Workout') : sp_t('راحة', 'Rest')))}</span> · ${dn}/${pids.length} ${sp_t('أُنجزت', 'done')}</div><div class="study-form" style="margin-top:10px"><button class="study-add" style="${on(spMode === 'gym')}" onclick="spSetMode('gym')">🏋️ ${sp_t('النادي', 'Gym')}</button><button class="study-add" style="${on(spMode === 'home')}" onclick="spSetMode('home')">🏠 ${sp_t('البيت', 'Home')}</button>${nav('body', '⚖️ الجسم', '⚖️ Body')}${nav('ex', '📋 التمارين', '📋 Exercises')}${nav('plan', '🗓️ الخطة', '🗓️ Plan')}${nav('log', '✍️ التسجيل', '✍️ Log')}</div></div>`;
+  root.innerHTML = head + (spSec === 'body' ? spBodyUI() : spSec === 'ex' ? spExUI(exs) : spSec === 'plan' ? spPlanUI(exs) : spLogUI(exs));
+  if (spRestEnd) spTick();
+}
+
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
 </script>
 </body>
